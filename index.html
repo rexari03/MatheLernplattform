@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+          document.documentElement.dataset.theme = stored;
+        } else {
+          document.documentElement.dataset.theme = 'system';
+        }
+      } catch (e) {}
+    </script>
+    <meta
+      name="description"
+      content="Interaktive Lernplattform zur Vorlesung Mathematik 3 — Analysis (Prof. Dr. Adrian Pigors, Hochschule Hannover, Wintersemester 2026/27). 12 Kapitel, 48 Abschnitte, LaTeX-Formelsammlung, Karteikarten, Quizze und interaktive Analysis-Labore."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Mathematik 3 — Analysis | Interaktive Lernplattform</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

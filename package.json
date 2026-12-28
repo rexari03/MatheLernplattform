@@ -1,0 +1,27 @@
+{
+  "name": "mathe3-analysis-lernplattform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interaktive Lernplattform zu Mathematik 3 — Analysis (Hochschule Hannover, Prof. Dr. Adrian Pigors, WiSe 2026/27)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "katex": "^0.19.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
