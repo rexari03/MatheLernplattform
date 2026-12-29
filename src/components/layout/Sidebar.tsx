@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   BookOpen,
   CalendarClock,
@@ -33,7 +33,16 @@ interface SidebarProps {
   chapters: Chapter[];
   store: LearningStore;
   mobileOpen: boolean;
+  desktopCollapsed: boolean;
+  sidebarWidth: number;
+  minWidth: number;
+  maxWidth: number;
+  isResizing: boolean;
   onCloseMobile: () => void;
+  onToggleDesktopCollapse: () => void;
+  onStartResize: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onAdjustWidth: (width: number) => void;
+  onResetWidth: () => void;
   onOpenSearch: () => void;
 }
 
@@ -42,7 +51,16 @@ export function Sidebar({
   chapters,
   store,
   mobileOpen,
+  desktopCollapsed,
+  sidebarWidth,
+  minWidth,
+  maxWidth,
+  isResizing,
   onCloseMobile,
+  onToggleDesktopCollapse,
+  onStartResize,
+  onAdjustWidth,
+  onResetWidth,
   onOpenSearch,
 }: SidebarProps) {
   const [expandedChapterIds, setExpandedChapterIds] = useState<number[]>(() =>
@@ -79,10 +97,19 @@ export function Sidebar({
     onCloseMobile();
   };
 
+  const handleCloseClick = () => {
+    if (mobileOpen || window.matchMedia('(max-width: 860px)').matches) {
+      onCloseMobile();
+    } else {
+      onToggleDesktopCollapse();
+    }
+  };
+
   return (
     <aside
       className={`sidebar no-print${mobileOpen ? ' open' : ''}`}
       aria-label="Hauptnavigation"
+      aria-hidden={desktopCollapsed && !mobileOpen ? true : undefined}
     >
       <div className="sidebar-header">
         <a href="#/" className="brand-link" onClick={handleNavClick}>
@@ -97,8 +124,9 @@ export function Sidebar({
         <button
           type="button"
           className="btn btn-ghost btn-icon sidebar-close-btn"
-          aria-label="Menü schließen"
-          onClick={onCloseMobile}
+          aria-label="Seitenleiste ausblenden"
+          title="Seitenleiste ausblenden (⌘B / Strg+B)"
+          onClick={handleCloseClick}
         >
           <X size={18} />
         </button>
@@ -324,6 +352,34 @@ export function Sidebar({
           })}
         </div>
       </div>
+
+      {!desktopCollapsed && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Breite der Seitenleiste anpassen"
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          aria-valuenow={sidebarWidth}
+          tabIndex={0}
+          title="Ziehen zum Anpassen · Doppelklick zum Zurücksetzen"
+          className={`sidebar-resize-handle${isResizing ? ' active' : ''}`}
+          onPointerDown={onStartResize}
+          onDoubleClick={onResetWidth}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              onAdjustWidth(sidebarWidth - 16);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              onAdjustWidth(sidebarWidth + 16);
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              onResetWidth();
+            }
+          }}
+        />
+      )}
     </aside>
   );
 }
