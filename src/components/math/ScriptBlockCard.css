@@ -1,0 +1,412 @@
+/* ==========================================================================
+   ScriptBlockCard: textbook/docs reading hierarchy
+   - Formal callouts (definition, theorem, proposition, lemma, corollary):
+     calm surface with uniform 1px semantic border, no drop shadow, no side-tab.
+   - Editorial flow (example, remark, notation):
+     unboxed directly on the page background with a single top hairline divider.
+   - Exam pitfall (pitfall):
+     compact warning callout with uniform 1px amber border.
+   ========================================================================== */
+
+article.script-block {
+  --block-accent: var(--text-muted);
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  scroll-margin-top: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   1. Formal callouts: quiet tinted surfaces with uniform 1px semantic border
+   -------------------------------------------------------------------------- */
+
+article.script-block.script-block--definition,
+article.script-block.script-block--theorem,
+article.script-block.script-block--proposition,
+article.script-block.script-block--lemma,
+article.script-block.script-block--corollary {
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 8px;
+  padding: 1.15rem 1.35rem;
+  margin: 1.15rem 0 1.25rem;
+  box-shadow: none;
+}
+
+article.script-block.script-block--definition {
+  --block-accent: var(--def);
+  border-color: color-mix(in srgb, var(--def) 30%, var(--border));
+  background: color-mix(in srgb, var(--def-soft) 50%, var(--surface));
+}
+
+article.script-block.script-block--theorem {
+  --block-accent: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
+}
+
+article.script-block.script-block--proposition,
+article.script-block.script-block--lemma,
+article.script-block.script-block--corollary {
+  --block-accent: var(--prop);
+  border-color: color-mix(in srgb, var(--prop) 28%, var(--border));
+  background: color-mix(in srgb, var(--prop-soft) 50%, var(--surface));
+}
+
+/* --------------------------------------------------------------------------
+   2. Editorial flow: unboxed on page background with hairline top divider
+   -------------------------------------------------------------------------- */
+
+article.script-block.script-block--example,
+article.script-block.script-block--remark,
+article.script-block.script-block--notation {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 1.25rem 0.25rem 1.35rem;
+  margin: 0;
+}
+
+article.script-block.script-block--example {
+  --block-accent: var(--success);
+}
+
+article.script-block.script-block--remark,
+article.script-block.script-block--notation {
+  --block-accent: var(--text-muted);
+}
+
+/* Avoid a redundant hairline right after a framed callout or at the list top */
+article.script-block.script-block--example:first-child,
+article.script-block.script-block--remark:first-child,
+article.script-block.script-block--notation:first-child {
+  border-top: 0;
+  padding-top: 0.35rem;
+}
+
+:is(
+  article.script-block--definition,
+  article.script-block--theorem,
+  article.script-block--proposition,
+  article.script-block--lemma,
+  article.script-block--corollary,
+  article.script-block--pitfall
+) + :is(
+  article.script-block--example,
+  article.script-block--remark,
+  article.script-block--notation
+) {
+  border-top: 0;
+  padding-top: 0.35rem;
+}
+
+/* Keep spacing balanced when a callout follows an editorial flow block */
+:is(
+  article.script-block--example,
+  article.script-block--remark,
+  article.script-block--notation
+) + :is(
+  article.script-block--definition,
+  article.script-block--theorem,
+  article.script-block--proposition,
+  article.script-block--lemma,
+  article.script-block--corollary,
+  article.script-block--pitfall
+) {
+  margin-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Exam pitfall: compact warning callout with uniform 1px amber border
+   -------------------------------------------------------------------------- */
+
+article.script-block.script-block--pitfall {
+  --block-accent: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 42%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn-soft) 72%, var(--surface));
+  box-shadow: none;
+  padding: 0.95rem 1.2rem;
+  margin: 1.15rem 0 1.25rem;
+}
+
+article.script-block:first-child {
+  margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Header: clean typographic row without pills or badges
+   -------------------------------------------------------------------------- */
+
+article.script-block .script-block-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+article.script-block .script-block-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--block-accent);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+article.script-block .script-block-kind-icon {
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
+}
+
+article.script-block .script-block-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin: 0;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+article.script-block .script-block-meta {
+  display: flex;
+  align-items: baseline;
+  justify-self: end;
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+article.script-block .script-block-page {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Body prose & full-width scrollable math display blocks
+   -------------------------------------------------------------------------- */
+
+article.script-block .script-block-body {
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+article.script-block .script-block-body p,
+article.script-block .script-block-body li,
+article.script-block .script-proof-content p,
+article.script-block .script-proof-content li {
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+
+article.script-block .math-display-wrap,
+article.script-block .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Proof disclosure: slim inline row (no nested card) + smooth animation
+   -------------------------------------------------------------------------- */
+
+article.script-block .script-proof {
+  margin-top: 0.9rem;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.65rem;
+}
+
+article.script-block .script-proof > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--block-accent);
+  border-radius: 4px;
+  padding: 0.1rem 0.25rem;
+  margin-left: -0.25rem;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+article.script-block .script-proof > summary:hover {
+  background: color-mix(in srgb, var(--block-accent) 8%, transparent);
+}
+
+article.script-block .script-proof > summary:focus-visible {
+  outline: 2px solid var(--block-accent);
+  outline-offset: 2px;
+}
+
+article.script-block .script-proof > summary::-webkit-details-marker {
+  display: none;
+}
+
+article.script-block .script-proof > summary::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 0.8em;
+  line-height: 1;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+article.script-block .script-proof[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  article.script-block .script-proof::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease,
+      content-visibility 260ms allow-discrete;
+  }
+
+  article.script-block .script-proof[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+article.script-block .script-proof-content {
+  margin-top: 0;
+  padding: 0.65rem 0 0.1rem 1.05rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+/* --------------------------------------------------------------------------
+   Footer: rendered exclusively when a linked interactive lab exists
+   -------------------------------------------------------------------------- */
+
+article.script-block .script-block-footer {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+}
+
+article.script-block .script-block-lab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--def);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--def) 35%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+
+article.script-block .script-block-lab-btn:hover {
+  background: var(--def-soft);
+  border-color: var(--def);
+}
+
+article.script-block .script-block-lab-btn:active {
+  transform: translateY(1px);
+}
+
+article.script-block .script-block-lab-btn:focus-visible {
+  outline: 2px solid var(--def);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive adjustments & reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  article.script-block.script-block--definition,
+  article.script-block.script-block--theorem,
+  article.script-block.script-block--proposition,
+  article.script-block.script-block--lemma,
+  article.script-block.script-block--corollary {
+    padding: 1rem 1.05rem;
+  }
+
+  article.script-block.script-block--pitfall {
+    padding: 0.85rem 1rem;
+  }
+
+  article.script-block .script-proof-content {
+    padding-left: 0.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  article.script-block .script-block-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.65rem;
+  }
+
+  article.script-block .script-block-kind {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  article.script-block .script-block-meta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  article.script-block .script-block-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  article.script-block .script-proof > summary,
+  article.script-block .script-proof > summary::before,
+  article.script-block .script-proof::details-content,
+  article.script-block .script-block-lab-btn {
+    transition: none;
+  }
+}

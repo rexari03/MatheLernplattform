@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { AlertTriangle, FlaskConical } from 'lucide-react';
 import type { ScriptBlock, ScriptBlockType } from '../../types';
 import { labRegistry } from '../labs';
 import { MathText } from './MathText';
+import './ScriptBlockCard.css';
 
 const BLOCK_LABELS: Record<ScriptBlockType, string> = {
   definition: 'Definition',
@@ -18,11 +20,24 @@ const BLOCK_LABELS: Record<ScriptBlockType, string> = {
 interface ScriptBlockCardProps {
   block: ScriptBlock;
   onOpenLab?: (labId: NonNullable<ScriptBlock['labId']>) => void;
+  proofToggleSignal?: { open: boolean; version: number };
 }
 
-export function ScriptBlockCard({ block, onOpenLab }: ScriptBlockCardProps) {
+export function ScriptBlockCard({
+  block,
+  onOpenLab,
+  proofToggleSignal,
+}: ScriptBlockCardProps) {
   const label = BLOCK_LABELS[block.type];
   const labMeta = block.labId ? labRegistry[block.labId] : undefined;
+  const detailsRef = useRef<HTMLDetailsElement | null>(null);
+
+  useEffect(() => {
+    if (!proofToggleSignal || proofToggleSignal.version === 0) return;
+    if (detailsRef.current) {
+      detailsRef.current.open = proofToggleSignal.open;
+    }
+  }, [proofToggleSignal?.open, proofToggleSignal?.version]);
 
   return (
     <article
@@ -32,7 +47,11 @@ export function ScriptBlockCard({ block, onOpenLab }: ScriptBlockCardProps) {
       <header className="script-block-header">
         <span className="script-block-kind">
           {block.type === 'pitfall' && (
-            <AlertTriangle size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} />
+            <AlertTriangle
+              size={14}
+              aria-hidden="true"
+              className="script-block-kind-icon"
+            />
           )}
           {label}
           {block.number ? ` ${block.number}` : ''}
@@ -41,7 +60,7 @@ export function ScriptBlockCard({ block, onOpenLab }: ScriptBlockCardProps) {
           <MathText text={block.title} inline />
         </h3>
         <div className="script-block-meta">
-          <span className="script-page-pill" title="Skriptseite">
+          <span className="script-block-page" title="Skriptseite">
             S. {block.scriptPage}
           </span>
         </div>
@@ -52,7 +71,7 @@ export function ScriptBlockCard({ block, onOpenLab }: ScriptBlockCardProps) {
       </div>
 
       {block.proof && (
-        <details className="script-proof">
+        <details ref={detailsRef} className="script-proof">
           <summary>Beweis / Beweisidee anzeigen</summary>
           <div className="script-proof-content">
             <MathText text={block.proof} />
@@ -60,29 +79,22 @@ export function ScriptBlockCard({ block, onOpenLab }: ScriptBlockCardProps) {
         </details>
       )}
 
-      {(block.labId || (block.tags && block.tags.length > 0)) && (
-        <footer className="script-block-footer">
-          {block.labId && labMeta && (
-            <button
-              type="button"
-              className="btn btn-sm btn-def no-print"
-              onClick={() => {
-                if (onOpenLab && block.labId) {
-                  onOpenLab(block.labId);
-                } else if (block.labId) {
-                  window.location.hash = `#/labs/${block.labId}`;
-                }
-              }}
-            >
-              <FlaskConical size={14} />
-              Labor: {labMeta.title}
-            </button>
-          )}
-          {block.tags?.map((tag) => (
-            <span key={tag} className="badge">
-              {tag}
-            </span>
-          ))}
+      {block.labId && labMeta && (
+        <footer className="script-block-footer no-print">
+          <button
+            type="button"
+            className="script-block-lab-btn"
+            onClick={() => {
+              if (onOpenLab && block.labId) {
+                onOpenLab(block.labId);
+              } else if (block.labId) {
+                window.location.hash = `#/labs/${block.labId}`;
+              }
+            }}
+          >
+            <FlaskConical size={14} aria-hidden="true" />
+            Labor: {labMeta.title}
+          </button>
         </footer>
       )}
     </article>

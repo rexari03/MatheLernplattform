@@ -1,0 +1,791 @@
+/* ==========================================================================
+   ChapterPage: Quiet 2-column reading workspace & sticky inspector rail
+   ========================================================================== */
+
+.page-container:has(.chapter-workspace) {
+  max-width: 1180px;
+}
+
+.chapter-page {
+  min-width: 0;
+}
+
+.chapter-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.chapter-main {
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Compact Chapter Header
+   -------------------------------------------------------------------------- */
+
+.chapter-header {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.chapter-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+
+.chapter-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.9rem;
+}
+
+.chapter-progress-inline {
+  flex: 1 1 200px;
+  max-width: 300px;
+}
+
+.chapter-progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.chapter-progress-inline .progress-track {
+  height: 6px;
+}
+
+.chapter-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Calm <details> Disclosures (Leitideen, Lernziele, Mobile Tools)
+   -------------------------------------------------------------------------- */
+
+.chapter-disclosure {
+  border-bottom: 1px solid var(--border);
+  padding: 0.15rem 0;
+}
+
+.chapter-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.62rem 0.15rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color 140ms ease;
+}
+
+.chapter-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-disclosure > summary:hover {
+  color: var(--text);
+}
+
+.chapter-disclosure[open] > summary {
+  color: var(--text);
+}
+
+.chapter-disclosure-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chapter-disclosure[open] > summary .chapter-disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+.chapter-disclosure::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 220ms allow-discrete;
+}
+
+.chapter-disclosure[open]::details-content {
+  block-size: auto;
+}
+
+.chapter-disclosure-body {
+  padding: 0.1rem 0.15rem 0.85rem;
+}
+
+.chapter-quiet-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text);
+  max-width: 70ch;
+}
+
+.chapter-quiet-list li {
+  margin-bottom: 0.3rem;
+}
+
+.chapter-quiet-list li:last-child {
+  margin-bottom: 0;
+}
+
+.chapter-goals {
+  border-top: 1px solid var(--border);
+  margin: 0.95rem 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   Horizontal Section Tab Strip
+   -------------------------------------------------------------------------- */
+
+.chapter-section-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  margin: 0.85rem 0 1.4rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 0;
+}
+
+.chapter-section-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 0.72rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.chapter-section-tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface-muted) 65%, transparent);
+  text-decoration: none;
+}
+
+.chapter-section-tab.active {
+  color: var(--text);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.chapter-section-tab-id {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.chapter-section-tab.active .chapter-section-tab-id {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Active Section Header
+   -------------------------------------------------------------------------- */
+
+.chapter-section-header {
+  margin-bottom: 0.25rem;
+}
+
+.chapter-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2vw, 1.62rem);
+  font-weight: 750;
+  letter-spacing: -0.022em;
+  line-height: 1.25;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.chapter-section-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  margin-top: 0.42rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.chapter-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-meta-lab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.14rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.chapter-meta-lab-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chapter-section-summary {
+  margin-top: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Filter & Proof Toggle Toolbar
+   -------------------------------------------------------------------------- */
+
+.chapter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin: 1.15rem 0 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.chapter-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.32rem 0.64rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.chapter-filter-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.chapter-filter-btn.active {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.chapter-filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-filter-btn.active .chapter-filter-count {
+  color: var(--accent);
+}
+
+.chapter-proof-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.62rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--def);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.chapter-proof-toggle:hover {
+  background: var(--def-soft);
+  border-color: color-mix(in srgb, var(--def) 40%, var(--border));
+}
+
+.chapter-blocks {
+  min-width: 0;
+}
+
+.chapter-blocks [id^='block-'] {
+  scroll-margin-top: 1.5rem;
+}
+
+.chapter-empty-filter {
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Embedded Lab
+   -------------------------------------------------------------------------- */
+
+.chapter-lab-section {
+  margin: 1.75rem 0 0;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.chapter-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.chapter-lab-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+}
+
+.chapter-lab-placeholder {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Right Sticky Inspector Rail (Desktop >= 1120px)
+   -------------------------------------------------------------------------- */
+
+.chapter-inspector {
+  position: sticky;
+  top: 1.25rem;
+  align-self: start;
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  padding: 0.15rem 0 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  scrollbar-width: thin;
+}
+
+.chapter-inspector-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.inspector-section + .inspector-section {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.inspector-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.inspector-title {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.inspector-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On-this-page TOC */
+.inspector-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspector-toc-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.28rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.79rem;
+  line-height: 1.32;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.inspector-toc-link:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.inspector-toc-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.inspector-toc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin-top: 0.36rem;
+  background: var(--border-strong);
+}
+
+.inspector-toc-dot.type-definition {
+  background: var(--def);
+}
+
+.inspector-toc-dot.type-theorem {
+  background: var(--accent);
+}
+
+.inspector-toc-dot.type-proposition,
+.inspector-toc-dot.type-lemma,
+.inspector-toc-dot.type-corollary {
+  background: var(--prop);
+}
+
+.inspector-toc-dot.type-example {
+  background: var(--success);
+}
+
+.inspector-toc-dot.type-remark,
+.inspector-toc-dot.type-notation {
+  background: var(--border-strong);
+}
+
+.inspector-toc-dot.type-pitfall {
+  background: var(--warn);
+}
+
+.inspector-toc-text {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.inspector-toc-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 0.3rem;
+}
+
+/* Status 2x2 grid & Confidence Stars */
+.inspector-field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.inspector-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.32rem;
+}
+
+.inspector-status-btn {
+  padding: 0.36rem 0.48rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.inspector-status-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.inspector-status-btn.active.open {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.inspector-status-btn.active.in_progress {
+  background: var(--def-soft);
+  border-color: var(--def);
+  color: var(--def);
+}
+
+.inspector-status-btn.active.review {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.inspector-status-btn.active.mastered {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.inspector-confidence-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* Compact Checklist */
+.inspector-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.inspector-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.28rem 0.36rem;
+  border-radius: 6px;
+  font-size: 0.81rem;
+  line-height: 1.38;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.inspector-check-item:hover {
+  background: var(--surface-muted);
+}
+
+.inspector-check-item.checked {
+  color: var(--text-muted);
+}
+
+.inspector-check-item input {
+  margin-top: 0.16rem;
+  flex-shrink: 0;
+}
+
+/* Compact Notes */
+.inspector-notes-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.inspector-notes-area {
+  min-height: 92px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  padding: 0.5rem 0.65rem;
+}
+
+/* Mobile collapsible tools wrapper */
+.chapter-mobile-tools {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.chapter-mobile-tools > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.chapter-mobile-tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-mobile-tools-summary-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter-mobile-tools[open] > summary .chapter-disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+.chapter-mobile-tools::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 220ms allow-discrete;
+}
+
+.chapter-mobile-tools[open]::details-content {
+  block-size: auto;
+}
+
+.chapter-mobile-tools .chapter-inspector-inner {
+  padding: 0.25rem 0.95rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive (< 1120px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1119px) {
+  .chapter-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-bottom: 4.5rem;
+  }
+
+  .chapter-inspector {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-left: 0;
+    padding: 0;
+  }
+
+  .chapter-inspector .inspector-section:first-child {
+    padding-top: 0.75rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-disclosure > summary,
+  .chapter-disclosure-chevron,
+  .chapter-disclosure::details-content,
+  .chapter-section-tab,
+  .chapter-meta-lab-link,
+  .chapter-filter-btn,
+  .chapter-proof-toggle,
+  .inspector-toc-link,
+  .inspector-status-btn,
+  .inspector-check-item,
+  .chapter-mobile-tools::details-content {
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Print
+   -------------------------------------------------------------------------- */
+
+@media print {
+  .chapter-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .chapter-inspector,
+  .chapter-toolbar,
+  .chapter-section-tabs {
+    display: none !important;
+  }
+}
