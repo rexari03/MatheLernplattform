@@ -117,7 +117,7 @@ const DERIV_FUNCTIONS: DerivFnDef[] = [
       { x: 1, y: Math.E / 2, kind: 'saddle', label: 'Sattelpunkt (1 | e/2)' },
       { x: SADDLE_INFLECTION_X, y: expOverQuad(SADDLE_INFLECTION_X), kind: 'inflection', label: `WP (${fmtFixed(SADDLE_INFLECTION_X, 2)})` },
     ],
-    note: 'Achtung Klausurfalle! Bei x = 1 gilt f′(1) = 0 und f″(1) = 0 — aber kein Extremum, sondern ein Sattelpunkt, da f′ überall ≥ 0!',
+    note: 'Achtung Klausurfalle! Bei x = 1 gilt f′(1) = 0 und f″(1) = 0, aber kein Extremum, sondern ein Sattelpunkt, da f′ überall ≥ 0!',
   },
 ];
 
@@ -218,7 +218,6 @@ export function DerivativeCurveLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 7 & 8 · Differentialrechnung & Kurvendiskussion"
       title="Ableitung & Kurvendiskussion"
       subtitle="Vergleiche Sekanten- und Tangentensteigung, blende f′ und f″ ein und untersuche Extrema, Sattel- und Wendepunkte."
       onReset={handleReset}
@@ -285,7 +284,7 @@ export function DerivativeCurveLab() {
 
       {!diffAtX0 ? (
         <div className="math-lab-status" data-tone="accent">
-          Nicht differenzierbar in x₀ = 0! Linksseitige Ableitung f′₋(0) = −1, rechtsseitige f′₊(0) = +1 — es existiert keine eindeutige Tangente.
+          Nicht differenzierbar in x₀ = 0! Linksseitige Ableitung f′₋(0) = −1, rechtsseitige f′₊(0) = +1, es existiert keine eindeutige Tangente.
         </div>
       ) : null}
 
@@ -467,7 +466,7 @@ export function DerivativeCurveLab() {
         <div className="math-lab-metric">
           <span className="math-lab-metric-label">2. Ableitung f″(x₀)</span>
           <span className="math-lab-metric-value">
-            {diffAtX0 ? fmtFixed(d2fx0, 4) : '—'}
+            {diffAtX0 ? fmtFixed(d2fx0, 4) : 'k. A.'}
           </span>
         </div>
       </div>

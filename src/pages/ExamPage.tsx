@@ -168,7 +168,6 @@ export function ExamPage({ chapters, quizQuestions, store }: ExamPageProps) {
     return (
       <div>
         <header className="page-header">
-          <div className="page-eyebrow">Realistische Klausursimulation</div>
           <h1 className="page-title">Probeklausur</h1>
         </header>
         <div className="empty-state">
@@ -185,11 +184,10 @@ export function ExamPage({ chapters, quizQuestions, store }: ExamPageProps) {
     return (
       <div>
         <header className="page-header">
-          <div className="page-eyebrow">Realistische Klausursimulation</div>
           <h1 className="page-title">Probeklausur</h1>
           <p className="page-subtitle">
-            Stelle dir deine eigene Prüfung mit Timer, Fragen-Navigator, Notenschätzung
-            und Schwachstellenanalyse nach Kapitel zusammen.
+            Stelle dir deine eigene Klausursimulation mit Timer, Fragen-Navigator,
+            Notenschätzung und Schwachstellenanalyse nach Kapitel zusammen.
           </p>
         </header>
 
@@ -694,7 +692,6 @@ export function ExamPage({ chapters, quizQuestions, store }: ExamPageProps) {
   return (
     <div>
       <header className="page-header">
-        <div className="page-eyebrow">Auswertung</div>
         <h1 className="page-title">Dein Klausurergebnis</h1>
       </header>
 

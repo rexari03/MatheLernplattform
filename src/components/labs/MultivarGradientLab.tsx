@@ -247,7 +247,6 @@ export function MultivarGradientLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 12 · Mehrdimensionale Analysis"
       title="Gradient & Höhenlinien"
       subtitle="Klicke oder ziehe auf der Höhenkarte, um den Startpunkt x₀ zu setzen, und beobachte Gradientenabstieg / -aufstieg."
       onReset={handleReset}
@@ -345,7 +344,7 @@ export function MultivarGradientLab() {
             ref={stageRef}
             className="math-lab-canvas-stage"
             role="application"
-            aria-label="Interaktive Höhenlinienkarte — Klicke oder ziehe, um den Startpunkt x0 zu wählen"
+            aria-label="Interaktive Höhenlinienkarte: Klicke oder ziehe, um den Startpunkt x0 zu wählen"
             onPointerDown={(e) => {
               draggingRef.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);

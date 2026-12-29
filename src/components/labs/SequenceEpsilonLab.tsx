@@ -179,7 +179,6 @@ export function SequenceEpsilonLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 2 & 3 · Folgen & Grenzwerte"
       title="ε-N-Folgenlabor"
       subtitle="Prüfe interaktiv, ab welchem Index n₀ alle weiteren Folgenglieder im ε-Streifen um den Grenzwert a liegen."
       onReset={handleReset}
@@ -244,12 +243,12 @@ export function SequenceEpsilonLab() {
         data-tone={!seq.convergent ? 'accent' : n0 !== null && n0 <= maxN ? 'success' : 'def'}
       >
         {!seq.convergent
-          ? 'Divergent: Es gibt keinen Grenzwert a — kein ε-Streifen fängt die Folge dauerhaft ein.'
+          ? 'Divergent: Es gibt keinen Grenzwert a, kein ε-Streifen fängt die Folge dauerhaft ein.'
           : n0 !== null && n0 <= maxN
             ? `Ab n₀ = ${n0} liegen alle dargestellten Glieder (n ≥ ${n0}) strikt im ε-Streifen (|aₙ − a| < ${fmtFixed(eps, 2)}).`
             : n0 !== null
               ? `Konvergent, aber n₀ = ${n0} liegt außerhalb des aktuellen Fensters N = ${maxN}. Erhöhe N oder ε!`
-              : 'n₀ liegt sehr weit draußen — erhöhe ε, um die Schranke zu sehen.'}
+              : 'n₀ liegt sehr weit draußen: Erhöhe ε, um die Schranke zu sehen.'}
       </div>
 
       <div className="math-lab-plot-wrap">
@@ -442,13 +441,13 @@ export function SequenceEpsilonLab() {
         <div className="math-lab-metric">
           <span className="math-lab-metric-label">Wert bei n₀</span>
           <span className="math-lab-metric-value">
-            {n0 !== null && n0Val !== null ? <>a<sub>{n0}</sub> = {fmtFixed(n0Val, 5)}</> : '—'}
+            {n0 !== null && n0Val !== null ? <>a<sub>{n0}</sub> = {fmtFixed(n0Val, 5)}</> : 'k. A.'}
           </span>
         </div>
         <div className="math-lab-metric" data-tone={n0Diff !== null && n0Diff < eps ? 'success' : undefined}>
           <span className="math-lab-metric-label">Abstand |aₙ₀ − a|</span>
           <span className="math-lab-metric-value">
-            {n0Diff !== null ? `${fmtFixed(n0Diff, 5)} < ${fmtFixed(eps, 2)}` : '—'}
+            {n0Diff !== null ? `${fmtFixed(n0Diff, 5)} < ${fmtFixed(eps, 2)}` : 'k. A.'}
           </span>
         </div>
         <div className="math-lab-metric">

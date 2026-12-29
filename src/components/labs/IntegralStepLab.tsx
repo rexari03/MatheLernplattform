@@ -189,7 +189,6 @@ export function IntegralStepLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 10 & 11 · Integralrechnung & Hauptsatz"
       title="Riemann- & Treppensummen"
       subtitle="Verfeinere die Zerlegung, vergleiche orientiertes Integral mit Betrags-Flächeninhalt und blende die Stammfunktion F(x) ein."
       onReset={handleReset}

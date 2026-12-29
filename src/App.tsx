@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { chapters } from './data/chapters';
 import { quizQuestions } from './data/quizzes';
 import { flashcards } from './data/flashcards';
@@ -6,6 +6,7 @@ import { formulas } from './data/formulas';
 import { useLearningStore } from './store/useLearningStore';
 import { AppShell } from './components/layout/AppShell';
 import type { Route } from './components/layout/Sidebar';
+import type { ToastMessage } from './components/common/Toast';
 import { DashboardPage } from './pages/DashboardPage';
 import { ChapterPage } from './pages/ChapterPage';
 import { QuizPage } from './pages/QuizPage';
@@ -48,11 +49,45 @@ function parseHashRoute(hash: string): Route {
   return { page: 'dashboard' };
 }
 
+function getRouteKey(route: Route): string {
+  switch (route.page) {
+    case 'chapter':
+      return `chapter-${route.chapterId}-${route.sectionId ?? 'default'}`;
+    case 'quiz':
+      return `quiz-${route.chapterId ?? 'all'}`;
+    case 'flashcards':
+      return `flashcards-${route.chapterId ?? 'all'}`;
+    case 'labs':
+      return `labs-${route.labId ?? 'index'}`;
+    case 'formulas':
+      return `formulas-${route.chapterId ?? 'all'}`;
+    default:
+      return route.page;
+  }
+}
+
 export function App() {
   const [route, setRoute] = useState<Route>(() =>
     parseHashRoute(window.location.hash),
   );
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const nextToastId = useRef(1);
   const store = useLearningStore(chapters, flashcards);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const notify = useCallback(
+    (text: string, tone: ToastMessage['tone'] = 'success') => {
+      const id = nextToastId.current++;
+      setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
+      window.setTimeout(() => {
+        dismissToast(id);
+      }, 2800);
+    },
+    [dismissToast],
+  );
 
   useEffect(() => {
     const onHashChange = () => {
@@ -72,6 +107,7 @@ export function App() {
           chapterId={route.chapterId}
           sectionId={route.sectionId}
           store={store}
+          onNotify={notify}
         />
       );
       break;
@@ -116,6 +152,7 @@ export function App() {
           chapters={chapters}
           formulas={formulas}
           initialChapterId={route.chapterId}
+          onNotify={notify}
         />
       );
       break;
@@ -126,13 +163,22 @@ export function App() {
           chapters={chapters}
           quizQuestions={quizQuestions}
           store={store}
+          onNotify={notify}
         />
       );
       break;
   }
 
   return (
-    <AppShell route={route} chapters={chapters} store={store}>
+    <AppShell
+      route={route}
+      routeKey={getRouteKey(route)}
+      chapters={chapters}
+      formulas={formulas}
+      store={store}
+      toasts={toasts}
+      onDismissToast={dismissToast}
+    >
       {pageContent}
     </AppShell>
   );

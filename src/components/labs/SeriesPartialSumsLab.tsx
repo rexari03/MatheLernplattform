@@ -56,7 +56,7 @@ export function SeriesPartialSumsLab() {
       const lim = conv ? riemannZeta(alpha) : null;
       let special = '';
       if (Math.abs(alpha - 2) < 1e-6) special = String.raw` = \frac{\pi^2}{6}`;
-      else if (Math.abs(alpha - 1) < 1e-6) special = String.raw`\text{ (harmonische Reihe — divergiert!)}`;
+      else if (Math.abs(alpha - 1) < 1e-6) special = String.raw`\text{ (harmonische Reihe, divergiert!)}`;
       return {
         startK: 1,
         formulaLatex: String.raw`s_n = \sum_{k=1}^{n} \frac{1}{k^{\alpha}} \quad (\alpha = ${fmt(alpha, 1)})`,
@@ -163,7 +163,6 @@ export function SeriesPartialSumsLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 3 & 4 · Unendliche Reihen"
       title="Partialsummen & Reihen"
       subtitle="Vergleiche die Konvergenz der Partialsummen sₙ mit den einzelnen Reihengliedern aₖ."
       onReset={handleReset}
@@ -357,7 +356,7 @@ export function SeriesPartialSumsLab() {
         <div className="math-lab-metric">
           <span className="math-lab-metric-label">Restfehler |s − s<sub>{n}</sub>|</span>
           <span className="math-lab-metric-value">
-            {meta.limit !== null ? fmtFixed(Math.abs(meta.limit - data.lastSk), 5) : '—'}
+            {meta.limit !== null ? fmtFixed(Math.abs(meta.limit - data.lastSk), 5) : 'k. A.'}
           </span>
         </div>
       </div>

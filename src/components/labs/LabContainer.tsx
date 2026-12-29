@@ -8,7 +8,6 @@ export interface LabTabItem {
 }
 
 export interface LabContainerProps {
-  eyebrow?: string;
   title: ReactNode;
   subtitle?: ReactNode;
   tabs?: LabTabItem[];
@@ -20,7 +19,6 @@ export interface LabContainerProps {
 }
 
 export function LabContainer({
-  eyebrow = 'Interaktives Labor',
   title,
   subtitle,
   tabs,
@@ -31,10 +29,9 @@ export function LabContainer({
   children,
 }: LabContainerProps) {
   return (
-    <section className="math-lab-card" aria-label={typeof title === 'string' ? title : eyebrow}>
+    <section className="math-lab-card" aria-label={typeof title === 'string' ? title : 'Interaktives Labor'}>
       <header className="math-lab-header">
         <div className="math-lab-title-group">
-          <span className="math-lab-eyebrow">{eyebrow}</span>
           <h3 className="math-lab-title">{title}</h3>
           {subtitle ? <p className="math-lab-subtitle">{subtitle}</p> : null}
         </div>

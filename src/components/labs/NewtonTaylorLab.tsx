@@ -227,7 +227,7 @@ export function NewtonTaylorLab() {
       }
       if (!Number.isFinite(dfx) || Math.abs(dfx) < 1e-6) {
         rows.push({ i, xi, fx, dfx, nextX: null, err });
-        warn = `Abbruch bei x_${i} = ${fmtFixed(xi, 4)}: Ableitung f′(x_${i}) ≈ 0 — Tangente ist waagerecht!`;
+        warn = `Abbruch bei x_${i} = ${fmtFixed(xi, 4)}: Ableitung f′(x_${i}) ≈ 0, die Tangente ist waagerecht!`;
         break;
       }
       const nextX = xi - fx / dfx;
@@ -293,7 +293,6 @@ export function NewtonTaylorLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 7 & 8 · Approximation & Nullstellen"
       title="Newton-Verfahren & Taylor-Polynome"
       subtitle="Beobachte die quadratische Konvergenz des Newton-Verfahrens oder die lokale Güte von Taylorpolynomen Tₙ(x)."
       tabs={[

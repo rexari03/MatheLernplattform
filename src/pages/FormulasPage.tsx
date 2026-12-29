@@ -7,6 +7,7 @@ interface FormulasPageProps {
   chapters: Chapter[];
   formulas: FormulaEntry[];
   initialChapterId?: number;
+  onNotify?: (text: string, tone?: 'success' | 'info' | 'warn') => void;
 }
 
 function toPlainFormulaLabel(title: string): string {
@@ -27,6 +28,7 @@ export function FormulasPage({
   chapters,
   formulas,
   initialChapterId,
+  onNotify,
 }: FormulasPageProps) {
   const [query, setQuery] = useState('');
   const [chapterFilter, setChapterFilter] = useState<string>(
@@ -74,6 +76,7 @@ export function FormulasPage({
     try {
       await navigator.clipboard.writeText(entry.latex);
       setCopiedId(entry.id);
+      onNotify?.(`LaTeX kopiert: ${toPlainFormulaLabel(entry.title)}`);
       window.setTimeout(() => {
         setCopiedId((cur) => (cur === entry.id ? null : cur));
       }, 1600);
@@ -95,11 +98,10 @@ export function FormulasPage({
           }}
         >
           <div>
-            <div className="page-eyebrow">Kompaktreferenz · Alle 12 Kapitel</div>
             <h1 className="page-title">Formelsammlung</h1>
             <p className="page-subtitle">
-              {formulas.length} zentrale Definitionen, Kriterien und Formeln aus dem
-              Skript — durchsuchbar, kopierbar als LaTeX und druckoptimiert.
+              {formulas.length} zentrale Definitionen, Kriterien und Formeln aus allen
+              12 Kapiteln: durchsuchbar, kopierbar als LaTeX und druckoptimiert.
             </p>
           </div>
           <button

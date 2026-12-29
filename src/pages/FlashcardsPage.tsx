@@ -125,12 +125,11 @@ export function FlashcardsPage({
   return (
     <div>
       <header className="page-header">
-        <div className="page-eyebrow">Spaced Repetition · Leitner-System (Boxen 1–5)</div>
         <h1 className="page-title">Karteikarten</h1>
         <p className="page-subtitle">
-          Wiederhole Definitionen, Sätze, Formeln und Klausurfallen im optimalen Intervall
-          (0 / 1 / 3 / 7 / 16 Tage). Tastenkürzel: <code className="math-inline-code">Leertaste</code>{' '}
-          umdrehen, <code className="math-inline-code">1</code>–<code className="math-inline-code">4</code> bewerten.
+          Spaced Repetition nach dem Leitner-System (Boxen 1 bis 5, Intervalle
+          0 / 1 / 3 / 7 / 16 Tage). Tastenkürzel: <code className="math-inline-code">Leertaste</code>{' '}
+          umdrehen, <code className="math-inline-code">1</code> bis <code className="math-inline-code">4</code> bewerten.
         </p>
       </header>
 

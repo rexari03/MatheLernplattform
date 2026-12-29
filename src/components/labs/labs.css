@@ -49,19 +49,12 @@
   min-width: 0;
 }
 
-.math-lab-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent, #c83200);
-}
-
 .math-lab-title {
   margin: 0;
-  font-family: Georgia, Cambria, 'Times New Roman', serif;
-  font-size: 1.25rem;
+  font-family: inherit;
+  font-size: 1.2rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--text, #1c1917);
 }
@@ -295,7 +288,7 @@
   border-radius: 6px;
 }
 
-/* WebKit/Blink — kept separate from Firefox pseudo-selectors */
+/* WebKit/Blink, kept separate from Firefox pseudo-selectors */
 .math-lab-range::-webkit-slider-runnable-track {
   block-size: var(--slider-track-size);
   border: 0;
@@ -582,6 +575,7 @@
 .math-lab-table-wrap {
   width: 100%;
   overflow-x: auto;
+  scrollbar-gutter: stable;
   border: 1px solid var(--border, #d8d5cc);
   border-radius: 9px;
 }
@@ -626,6 +620,11 @@
 
 .math-lab-table-compact th {
   font-size: 0.7rem;
+}
+
+.math-lab-table-compact th:last-child,
+.math-lab-table-compact td:last-child {
+  padding-right: 0.9rem;
 }
 
 .math-lab-table tbody tr:last-child td {

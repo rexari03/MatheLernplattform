@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Clock,
   FlaskConical,
   HelpCircle,
@@ -20,6 +21,7 @@ interface ChapterPageProps {
   chapterId: number;
   sectionId?: string;
   store: LearningStore;
+  onNotify?: (text: string, tone?: 'success' | 'info' | 'warn') => void;
 }
 
 const STATUS_OPTIONS: { value: SectionStatus; label: string }[] = [
@@ -34,7 +36,24 @@ export function ChapterPage({
   chapterId,
   sectionId,
   store,
+  onNotify,
 }: ChapterPageProps) {
+  const [readPct, setReadPct] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = document.documentElement;
+      const scrollTop = window.scrollY || el.scrollTop;
+      const scrollable = Math.max(1, el.scrollHeight - window.innerHeight);
+      setReadPct(Math.min(100, Math.max(0, Math.round((scrollTop / scrollable) * 100))));
+      setShowTop(scrollTop > 420);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [chapterId, sectionId]);
+
   const chapter = chapters.find((c) => c.id === chapterId) ?? chapters[0];
   const allSections = useMemo(
     () => chapters.flatMap((c) => c.sections),
@@ -82,13 +101,19 @@ export function ChapterPage({
 
   return (
     <div>
+      <div className="reading-progress-bar no-print" aria-hidden="true">
+        <span style={{ transform: `scaleX(${readPct / 100})` }} />
+      </div>
+
       {/* Chapter Header */}
       <header className="page-header" style={{ marginBottom: '1.1rem' }}>
-        <div className="page-eyebrow">
-          Kapitel {chapter.id} · Skriptseiten {chapter.pageRange}
-        </div>
-        <h1 className="page-title">{chapter.title}</h1>
-        {chapter.subtitle && <p className="page-subtitle">{chapter.subtitle}</p>}
+        <h1 className="page-title">
+          Kapitel {chapter.id}: {chapter.title}
+        </h1>
+        <p className="page-subtitle">
+          Skriptseiten {chapter.pageRange}
+          {chapter.subtitle ? `, ${chapter.subtitle}` : ''}
+        </p>
 
         <div
           style={{
@@ -145,10 +170,8 @@ export function ChapterPage({
         >
           <div
             style={{
-              fontSize: '0.75rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
-              letterSpacing: '0.07em',
-              textTransform: 'uppercase',
               color: 'var(--accent)',
               marginBottom: '0.35rem',
             }}
@@ -243,9 +266,12 @@ export function ChapterPage({
                     type="button"
                     className={`status-btn ${opt.value}${progress.status === opt.value ? ' active' : ''}`}
                     aria-pressed={progress.status === opt.value}
-                    onClick={() =>
-                      store.actions.setSectionStatus(activeSection.id, opt.value)
-                    }
+                    onClick={() => {
+                      store.actions.setSectionStatus(activeSection.id, opt.value);
+                      if (opt.value === 'mastered') {
+                        onNotify?.(`${activeSection.id} als gemeistert markiert.`);
+                      }
+                    }}
                   >
                     {opt.label}
                   </button>
@@ -476,6 +502,17 @@ export function ChapterPage({
             )}
           </nav>
         </article>
+      )}
+
+      {showTop && (
+        <button
+          type="button"
+          className="back-to-top-btn no-print"
+          aria-label="Nach oben scrollen"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          <ArrowUp size={18} aria-hidden="true" />
+        </button>
       )}
     </div>
   );

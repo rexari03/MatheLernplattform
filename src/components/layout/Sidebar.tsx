@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Monitor,
   Moon,
+  Search,
   Sigma,
   Sun,
   X,
@@ -33,6 +34,7 @@ interface SidebarProps {
   store: LearningStore;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onOpenSearch: () => void;
 }
 
 export function Sidebar({
@@ -41,6 +43,7 @@ export function Sidebar({
   store,
   mobileOpen,
   onCloseMobile,
+  onOpenSearch,
 }: SidebarProps) {
   const [expandedChapterIds, setExpandedChapterIds] = useState<number[]>(() =>
     route.page === 'chapter' ? [route.chapterId] : [1],
@@ -114,6 +117,22 @@ export function Sidebar({
               : 'Vorbei'}
         </strong>
       </div>
+
+      <button
+        type="button"
+        className="sidebar-search-btn"
+        onClick={() => {
+          onCloseMobile();
+          onOpenSearch();
+        }}
+        aria-label="Schnellsuche öffnen (Befehl+K oder Strg+K)"
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+          <Search size={14} aria-hidden="true" />
+          Schnellsuche
+        </span>
+        <kbd className="sidebar-kbd">⌘K</kbd>
+      </button>
 
       <div className="sidebar-scroll">
         <div className="nav-section-label">Lernbereiche</div>
@@ -229,7 +248,7 @@ export function Sidebar({
                     >
                       <div className="chapter-nav-title-row">
                         <span className="chapter-num">
-                          {String(chapter.id).padStart(2, '0')}
+                          {chapter.id}
                         </span>
                         <span className="chapter-nav-name" title={chapter.title}>
                           {chapter.title}

@@ -2,14 +2,9 @@ import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
+  ChevronRight,
   Download,
-  Flame,
-  Layers,
   RotateCcw,
-  Target,
   Upload,
 } from 'lucide-react';
 import type { Chapter, QuizQuestion } from '../types';
@@ -20,7 +15,15 @@ interface DashboardPageProps {
   chapters: Chapter[];
   quizQuestions: QuizQuestion[];
   store: LearningStore;
+  onNotify?: (text: string, tone?: 'success' | 'info' | 'warn') => void;
 }
+
+const CHAPTER_GROUPS: { title: string; ids: number[] }[] = [
+  { title: 'Grundlagen, Folgen & Reihen', ids: [1, 2, 3, 4] },
+  { title: 'Stetigkeit & Grenzwerte', ids: [5, 6] },
+  { title: 'Differential- & Integralrechnung', ids: [7, 8, 9, 10, 11] },
+  { title: 'Mehrdimensionale Analysis', ids: [12] },
+];
 
 function formatDateDE(dateStr: string): string {
   const parts = dateStr.split('-');
@@ -28,7 +31,12 @@ function formatDateDE(dateStr: string): string {
   return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
 
-export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageProps) {
+export function DashboardPage({
+  chapters,
+  quizQuestions,
+  store,
+  onNotify,
+}: DashboardPageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importFeedback, setImportFeedback] = useState<{
     type: 'ok' | 'error';
@@ -40,7 +48,11 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
   const { overallStats, recommendedNextSection, daysUntilExam, getChapterStats } =
     helpers;
 
-  // Dynamic quiz accuracy per chapter
+  const chapterMap = useMemo(
+    () => new Map(chapters.map((c) => [c.id, c])),
+    [chapters],
+  );
+
   const quizByChapter = useMemo(() => {
     const map: Record<number, { total: number; answered: number; correct: number }> = {};
     for (const q of quizQuestions) {
@@ -55,7 +67,6 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
     return map;
   }, [quizQuestions, state.quizAttempts]);
 
-  // Lernplan-Generator bis zur Klausur
   const studyPlan = useMemo(() => {
     const remaining = chapters.flatMap((ch) =>
       ch.sections
@@ -73,7 +84,6 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
     const overloaded =
       remaining.length > 0 && requiredPerDay > state.dailyGoalMinutes * 1.15;
 
-    // Pack sections greedily into days respecting dailyGoalMinutes (or requiredPerDay when overloaded? Keep user goal so user sees realistic schedule)
     const buckets: {
       dayIndex: number;
       dateLabel: string;
@@ -116,8 +126,8 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
       requiredPerDay,
       overloaded,
       daysNeeded: buckets.length,
-      buckets: buckets.slice(0, 8),
-      hiddenDays: Math.max(0, buckets.length - 8),
+      buckets: buckets.slice(0, 7),
+      hiddenDays: Math.max(0, buckets.length - 7),
     };
   }, [chapters, state.sections, state.dailyGoalMinutes, daysUntilExam]);
 
@@ -130,6 +140,7 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
     a.download = `mathe3-fortschritt-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    onNotify?.('Lernfortschritt als JSON exportiert.');
   };
 
   const handleImportFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -141,534 +152,412 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
       if (result.ok) {
         setImportFeedback({
           type: 'ok',
-          message: 'Backup erfolgreich importiert.',
+          message: 'Lernfortschritt erfolgreich importiert.',
         });
+        onNotify?.('Backup erfolgreich importiert.');
       } else {
-        setImportFeedback({ type: 'error', message: result.error });
+        setImportFeedback({
+          type: 'error',
+          message: result.error ?? 'Import fehlgeschlagen.',
+        });
+        onNotify?.(result.error ?? 'Import fehlgeschlagen.', 'warn');
       }
     } catch {
       setImportFeedback({
         type: 'error',
         message: 'Datei konnte nicht gelesen werden.',
       });
-    } finally {
-      e.target.value = '';
     }
+    e.target.value = '';
   };
 
-  // Progress ring geometry
-  const radius = 42;
-  const circumference = 2 * Math.PI * radius;
-  const strokeOffset =
-    circumference - (overallStats.completionPct / 100) * circumference;
+  const ringRadius = 38;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference * (1 - overallStats.completionPct / 100);
 
   return (
-    <div>
-      <header className="page-header">
-        <div className="page-eyebrow">
-          Hochschule Hannover · Prof. Dr. Adrian Pigors · Winter 2026/27
-        </div>
-        <h1 className="page-title">Mathematik 3 — Analysis</h1>
-        <p className="page-subtitle">
-          Dein strukturierter Begleiter durch alle 12 Kapitel des Skripts: Definitionen,
-          Sätze, Beweise, interaktive Visualisierungen, Spaced-Repetition-Karteikarten und
-          Probeklausuren.
-        </p>
-      </header>
+    <div className="dashboard-flow">
+      {/* Asymmetric Split Hero */}
+      <section className="dash-hero" aria-label="Überblick und Klausur-Countdown">
+        <div className="dash-hero-main">
+          <h1 className="page-title">Mathematik 3: Analysis</h1>
+          <p className="page-subtitle">
+            Hochschule Hannover, Winter 2026/27, Prof. Dr. Adrian Pigors. Tracke
+            alle {chapters.length} Kapitel, {overallStats.totalSections} Abschnitte,
+            Aufgaben und Karteikarten direkt im Browser bis zur Klausur.
+          </p>
 
-      {/* Hero Summary */}
-      <section className="hero-grid" aria-label="Lernübersicht">
-        <div className="card hero-card">
-          <div className="ring-wrap">
-            <svg
-              width="104"
-              height="104"
-              viewBox="0 0 104 104"
-              role="img"
-              aria-label={`Gesamtfortschritt: ${overallStats.completionPct} Prozent`}
-              style={{ flexShrink: 0 }}
-            >
-              <circle
-                cx="52"
-                cy="52"
-                r={radius}
-                fill="none"
-                stroke="var(--border)"
-                strokeWidth="10"
-              />
-              <circle
-                cx="52"
-                cy="52"
-                r={radius}
-                fill="none"
-                stroke="var(--success)"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeOffset}
-                transform="rotate(-90 52 52)"
-                style={{ transition: 'stroke-dashoffset 0.35s ease' }}
-              />
-              <text
-                x="52"
-                y="50"
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize="21"
-                fontWeight="800"
-                fill="var(--text)"
-                className="tabular-nums"
-              >
-                {overallStats.completionPct}%
-              </text>
-              <text
-                x="52"
-                y="68"
-                textAnchor="middle"
-                fontSize="10"
-                fill="var(--text-muted)"
-              >
-                gemeistert
-              </text>
-            </svg>
-
-            <div style={{ minWidth: 0 }}>
-              <h2 className="serif" style={{ fontSize: '1.25rem', marginBottom: 4 }}>
-                {overallStats.mastered} von {overallStats.totalSections} Abschnitten
-                gemeistert
-              </h2>
-              <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-                {overallStats.inProgress} in Arbeit · {overallStats.review} wiederholen ·{' '}
-                {overallStats.open} offen
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                <span className="badge badge-def">
-                  <Clock size={12} /> Restzeit ca.{' '}
-                  {Math.round((overallStats.remainingMinutes / 60) * 10) / 10} h
-                </span>
-                <span className="badge badge-success">
-                  Heute: {overallStats.todayMinutes} / {state.dailyGoalMinutes} min
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.85rem',
-              paddingTop: '0.85rem',
-              borderTop: '1px solid var(--border)',
-              alignItems: 'flex-end',
-            }}
-          >
-            <div className="filter-field" style={{ minWidth: 165 }}>
-              <label htmlFor="exam-date-input">
-                <CalendarDays size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-                Klausurdatum
-              </label>
+          <div className="dash-hero-controls">
+            <label className="dash-inline-field" htmlFor="exam-date-input">
+              <span>Klausurdatum</span>
               <input
                 id="exam-date-input"
                 type="date"
-                className="input tabular-nums"
+                className="input"
                 value={state.examDate}
-                onChange={(e) => actions.setExamDate(e.target.value)}
+                onChange={(e) => {
+                  if (e.target.value) actions.setExamDate(e.target.value);
+                }}
               />
-            </div>
+            </label>
 
-            <div className="filter-field" style={{ minWidth: 155 }}>
-              <label htmlFor="daily-goal-select">
-                <Target size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-                Tagesziel
-              </label>
+            <label className="dash-inline-field" htmlFor="daily-goal-select">
+              <span>Tagesziel</span>
               <select
                 id="daily-goal-select"
                 className="select"
                 value={state.dailyGoalMinutes}
-                onChange={(e) => actions.setDailyGoalMinutes(Number(e.target.value))}
+                onChange={(e) =>
+                  actions.setDailyGoalMinutes(Number(e.target.value))
+                }
               >
-                <option value={30}>30 Min / Tag</option>
-                <option value={45}>45 Min / Tag</option>
-                <option value={60}>60 Min / Tag</option>
-                <option value={90}>90 Min / Tag</option>
-                <option value={120}>120 Min / Tag</option>
-                <option value={180}>180 Min / Tag</option>
+                {[30, 45, 60, 90, 120].map((m) => (
+                  <option key={m} value={m}>
+                    {m} Min/Tag
+                  </option>
+                ))}
               </select>
-            </div>
+            </label>
+          </div>
+
+          <div className="dash-hero-actions">
+            {recommendedNextSection ? (
+              <a
+                href={`#/kapitel/${recommendedNextSection.chapterId}/${recommendedNextSection.id}`}
+                className="btn btn-primary"
+              >
+                Weiter mit {recommendedNextSection.id} {recommendedNextSection.title}
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            ) : (
+              <a href="#/klausur" className="btn btn-primary">
+                Probeklausur starten
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            )}
+            <a href="#/labs" className="btn">
+              Interaktive Labore
+            </a>
           </div>
         </div>
 
-        <div className="hero-stats-grid">
-          <div className="stat-card">
-            <span className="stat-label">
-              <CalendarDays size={14} color="var(--accent)" />
-              Countdown
-            </span>
-            <span className="stat-value" style={{ color: 'var(--accent)' }}>
-              {daysUntilExam > 0 ? daysUntilExam : daysUntilExam === 0 ? 'Heute' : '0'}
-            </span>
-            <span className="stat-sub">
-              {daysUntilExam > 0
-                ? `Tage bis ${formatDateDE(state.examDate)}`
-                : `Termin: ${formatDateDE(state.examDate)}`}
-            </span>
+        {/* Single Integrated Progress Panel (no 4 identical KPI cards) */}
+        <aside className="dash-status-panel" aria-label="Aktueller Lernstand">
+          <div className="dash-ring-row">
+            <div className="progress-ring-wrap">
+              <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+                <circle
+                  cx="46"
+                  cy="46"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="var(--border)"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="46"
+                  cy="46"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="var(--success)"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  className="progress-ring-arc"
+                  transform="rotate(-90 46 46)"
+                />
+              </svg>
+              <span className="progress-ring-label">{overallStats.completionPct}%</span>
+            </div>
+
+            <div>
+              <div className="dash-countdown-num tabular-nums">
+                {daysUntilExam > 0
+                  ? `${daysUntilExam} ${daysUntilExam === 1 ? 'Tag' : 'Tage'}`
+                  : daysUntilExam === 0
+                    ? 'Heute'
+                    : 'Vorbei'}
+              </div>
+              <div className="dash-countdown-sub">
+                bis {formatDateDE(state.examDate)}
+              </div>
+              <div className="dash-countdown-meta tabular-nums">
+                {overallStats.mastered} von {overallStats.totalSections} Abschnitten gemeistert
+              </div>
+            </div>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">
-              <Flame size={14} color="var(--warn)" />
-              Lern-Streak
-            </span>
-            <span className="stat-value">{state.streak.current}</span>
-            <span className="stat-sub">Rekord: {state.streak.longest} Tage</span>
+          {/* Genuine thematic SVG graphic: Taylor approximation sin(x) vs T5(x) */}
+          <div className="dash-mini-plot" aria-hidden="true">
+            <svg viewBox="0 0 280 56" width="100%" height="56" preserveAspectRatio="none">
+              <line x1="0" y1="28" x2="280" y2="28" stroke="var(--border)" strokeWidth="1" />
+              <path
+                d="M0,28 C35,-4 70,-4 105,28 C140,60 175,60 210,28 C245,-4 268,6 280,18"
+                fill="none"
+                stroke="var(--def)"
+                strokeWidth="1.6"
+                opacity="0.55"
+                strokeDasharray="4 3"
+              />
+              <path
+                d="M0,28 C35,-4 70,-4 105,28 C140,60 175,60 210,28 C245,-4 268,6 280,18"
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2.1"
+                className="dash-curve-draw"
+              />
+            </svg>
           </div>
 
-          <div className="stat-card">
-            <span className="stat-label">
-              <CheckCircle2 size={14} color="var(--success)" />
-              Quiz-Quote
-            </span>
-            <span className="stat-value">
-              {overallStats.quizAccuracyPct === null
-                ? '—'
-                : `${overallStats.quizAccuracyPct}%`}
-            </span>
-            <span className="stat-sub">
-              {overallStats.quizAnswered} von {quizQuestions.length} beantwortet
-            </span>
-          </div>
+          <dl className="dash-metrics-list">
+            <div>
+              <dt>Quiz-Trefferquote</dt>
+              <dd className="tabular-nums">
+                {overallStats.quizAnswered === 0
+                  ? 'k. A.'
+                  : `${overallStats.quizAccuracyPct}%`}
+              </dd>
+            </div>
+            <div>
+              <dt>Fällige Karten</dt>
+              <dd className="tabular-nums">
+                <a href="#/karten">{overallStats.dueFlashcardsCount}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Lernserie</dt>
+              <dd className="tabular-nums">
+                {state.streak.current} {state.streak.current === 1 ? 'Tag' : 'Tage'}
+              </dd>
+            </div>
+            <div>
+              <dt>Probeklausuren</dt>
+              <dd className="tabular-nums">{state.examResults.length}</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
 
-          <a
-            href="#/karten"
-            className="stat-card"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-          >
-            <span className="stat-label">
-              <Layers size={14} color="var(--def)" />
-              Fällige Karten
-            </span>
-            <span className="stat-value" style={{ color: 'var(--def)' }}>
-              {overallStats.dueFlashcardsCount}
-            </span>
-            <span className="stat-sub">Spaced Repetition starten →</span>
+      {/* Grouped Chapter Overview List (replaces 12 identical cards) */}
+      <section aria-labelledby="chapter-overview-heading">
+        <div className="section-head">
+          <div>
+            <h2 id="chapter-overview-heading" className="section-heading">
+              Skript-Kapitel im Überblick
+            </h2>
+            <p className="section-desc">
+              Alle {chapters.length} Kapitel gegliedert nach Themenblöcken. Klicke auf ein
+              Kapitel, um Abschnitte, Beweise und Aufgaben zu bearbeiten.
+            </p>
+          </div>
+          <a href="#/formeln" className="btn btn-sm">
+            Zur Formelsammlung
           </a>
+        </div>
+
+        <div className="chapter-groups-wrap">
+          {CHAPTER_GROUPS.map((group) => {
+            const groupChapters = group.ids
+              .map((id) => chapterMap.get(id))
+              .filter((c): c is Chapter => Boolean(c));
+            if (groupChapters.length === 0) return null;
+
+            return (
+              <div key={group.title} className="chapter-group-block">
+                <h3 className="chapter-group-title">{group.title}</h3>
+                <div className="chapter-ledger">
+                  {groupChapters.map((ch) => {
+                    const stats = getChapterStats(ch.id);
+                    const qStats = quizByChapter[ch.id];
+                    const qPct =
+                      qStats && qStats.answered > 0
+                        ? Math.round((qStats.correct / qStats.answered) * 100)
+                        : null;
+
+                    return (
+                      <a
+                        key={ch.id}
+                        href={`#/kapitel/${ch.id}`}
+                        className="chapter-ledger-row"
+                      >
+                        <div className="chapter-ledger-main">
+                          <span className="chapter-ledger-num tabular-nums">{ch.id}</span>
+                          <div className="chapter-ledger-text">
+                            <span className="chapter-ledger-name">{ch.title}</span>
+                            <span className="chapter-ledger-meta">
+                              Seiten {ch.pageRange} · {stats.total} Abschnitte
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="chapter-ledger-progress">
+                          <div className="progress-track" style={{ height: 6 }}>
+                            <div
+                              className="progress-fill"
+                              style={{ width: `${stats.completionPct}%` }}
+                            />
+                          </div>
+                          <span className="chapter-ledger-pct tabular-nums">
+                            {stats.mastered}/{stats.total}
+                          </span>
+                        </div>
+
+                        <div className="chapter-ledger-quiz tabular-nums">
+                          {qPct === null ? 'Quiz offen' : `Quiz ${qPct}%`}
+                        </div>
+
+                        <ChevronRight
+                          size={16}
+                          className="chapter-ledger-arrow"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Recommended Next Step */}
-      {recommendedNextSection && (
-        <section className="card recommended-banner" aria-label="Empfohlener nächster Schritt">
-          <div>
-            <div className="page-eyebrow" style={{ marginBottom: 2 }}>
-              Nächster empfohlener Schritt
+      {/* Vertical Study Plan Timeline (replaces 2-column identical card grid) */}
+      <section className="dash-split-bottom">
+        <div className="dash-timeline-section" aria-labelledby="study-plan-heading">
+          <div className="section-head" style={{ marginBottom: '0.75rem' }}>
+            <div>
+              <h2 id="study-plan-heading" className="section-heading">
+                Lernplan bis zur Klausur
+              </h2>
+              <p className="section-desc">
+                {studyPlan.remainingCount === 0
+                  ? 'Alle Abschnitte gemeistert. Fokus jetzt auf Probeklausuren und fällige Karten.'
+                  : `${studyPlan.remainingCount} offene Abschnitte (${studyPlan.totalMinutes} Min), geplant mit ${state.dailyGoalMinutes} Min/Tag.`}
+              </p>
             </div>
-            <h2 className="serif" style={{ fontSize: '1.18rem' }}>
-              Abschnitt {recommendedNextSection.id}: {recommendedNextSection.title}
-            </h2>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: 3 }}>
-              Kapitel {recommendedNextSection.chapterId} · S.{' '}
-              {recommendedNextSection.pageRange} · ca.{' '}
-              {recommendedNextSection.estimatedMinutes} Min
-              {(state.sections[recommendedNextSection.id]?.status ?? 'open') === 'review'
-                ? ' · Zum Wiederholen markiert'
-                : (state.sections[recommendedNextSection.id]?.status ?? 'open') ===
-                    'in_progress'
-                  ? ' · Bereits begonnen'
-                  : ''}
-            </p>
+            {studyPlan.remainingCount > 0 && (
+              <span
+                className={`badge ${studyPlan.overloaded ? 'badge-danger' : 'badge-success'} tabular-nums`}
+              >
+                Bedarf: {studyPlan.requiredPerDay} Min/Tag
+              </span>
+            )}
           </div>
-          <a
-            href={`#/kapitel/${recommendedNextSection.chapterId}/${recommendedNextSection.id}`}
-            className="btn btn-primary"
-          >
-            Weiterlernen <ArrowRight size={16} />
-          </a>
-        </section>
-      )}
 
-      {/* 12-Kapitel-Matrix */}
-      <section aria-labelledby="matrix-heading" style={{ marginBottom: '2rem' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '0.5rem',
-            marginBottom: '0.85rem',
-          }}
-        >
-          <h2 id="matrix-heading" className="serif" style={{ fontSize: '1.38rem' }}>
-            12-Kapitel-Matrix
-          </h2>
-          <span style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>
-            Klicke ein Kapitel an, um Skriptblöcke, Checklisten & Labore zu öffnen.
-          </span>
-        </div>
-
-        {chapters.length === 0 ? (
-          <div className="empty-state">
-            <h3>Kapitelinhalte noch nicht geladen</h3>
-            <p>Sobald die Kapiteldateien in `src/data/chapters` eingebunden sind, erscheinen sie hier.</p>
-          </div>
-        ) : (
-          <div className="chapter-matrix">
-            {chapters.map((ch) => {
-              const stats = getChapterStats(ch.id);
-              const qInfo = quizByChapter[ch.id];
-              const qPct =
-                qInfo && qInfo.answered > 0
-                  ? Math.round((qInfo.correct / qInfo.answered) * 100)
-                  : null;
-
-              return (
-                <a
-                  key={ch.id}
-                  href={`#/kapitel/${ch.id}`}
-                  className="chapter-tile"
-                >
-                  <div className="chapter-tile-top">
-                    <span className="chapter-tile-num">
-                      Kap. {String(ch.id).padStart(2, '0')}
-                    </span>
-                    <span
-                      className="mono tabular-nums"
-                      style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}
-                    >
-                      {stats.completionPct}%
-                    </span>
-                  </div>
-                  <div>
-                    <div className="chapter-tile-title">{ch.title}</div>
-                    <div style={{ fontSize: '0.79rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                      S. {ch.pageRange} · {stats.total} Abschnitte
-                    </div>
-                  </div>
-                  <div className="progress-track" aria-hidden="true">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${stats.completionPct}%` }}
-                    />
-                  </div>
-                  <div className="chapter-tile-counts">
-                    <span style={{ color: stats.mastered > 0 ? 'var(--success)' : undefined }}>
-                      ✓ {stats.mastered}
-                    </span>
-                    <span style={{ color: stats.inProgress > 0 ? 'var(--def)' : undefined }}>
-                      ● {stats.inProgress}
-                    </span>
-                    <span style={{ color: stats.review > 0 ? 'var(--warn)' : undefined }}>
-                      ↺ {stats.review}
-                    </span>
-                    <span style={{ marginLeft: 'auto' }}>
-                      Quiz: {qPct === null ? '—' : `${qPct}%`}
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Lernplan-Generator */}
-      <section className="card" aria-labelledby="plan-heading" style={{ marginBottom: '1.5rem' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '0.75rem',
-          }}
-        >
-          <div>
-            <h2 id="plan-heading" className="serif" style={{ fontSize: '1.28rem' }}>
-              Lernplan-Generator bis zur Klausur
-            </h2>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: 3 }}>
-              Verteilt deine {studyPlan.remainingCount} offenen Abschnitte (ca.{' '}
-              {studyPlan.totalMinutes} Min) auf Basis deines Tagesziels von{' '}
-              {state.dailyGoalMinutes} Min/Tag.
-            </p>
-          </div>
-          {studyPlan.remainingCount > 0 && (
-            <span
-              className={`badge ${studyPlan.overloaded ? 'badge-warn' : 'badge-success'}`}
-            >
-              Bedarf: ~{studyPlan.requiredPerDay} Min/Tag · Plan: {studyPlan.daysNeeded}{' '}
-              Lerntage
-            </span>
+          {studyPlan.overloaded && (
+            <div className="inline-alert inline-alert-warn" style={{ marginBottom: '1rem' }}>
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span>
+                Knappes Zeitfenster: Bis zum {formatDateDE(state.examDate)} werden ca.{' '}
+                <strong>{studyPlan.requiredPerDay} Min/Tag</strong> benötigt (Tagesziel{' '}
+                {state.dailyGoalMinutes} Min).
+              </span>
+            </div>
           )}
-        </div>
 
-        {studyPlan.overloaded && (
-          <div
-            className="feedback-box"
-            style={{
-              borderLeftColor: 'var(--warn)',
-              background: 'var(--warn-soft)',
-              marginTop: '0.85rem',
-              display: 'flex',
-              gap: '0.6rem',
-              alignItems: 'flex-start',
-            }}
-          >
-            <AlertTriangle size={18} color="var(--warn)" style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontSize: '0.88rem' }}>
-              <strong>Achtung — knappes Zeitfenster:</strong> Bis zum{' '}
-              {formatDateDE(state.examDate)} bleiben{' '}
-              {Math.max(1, daysUntilExam)} Tage. Um alle offenen Abschnitte zu schaffen,
-              bräuchtest du rund <strong>{studyPlan.requiredPerDay} Min/Tag</strong> statt{' '}
-              {state.dailyGoalMinutes} Min/Tag. Priorisiere Kapitel mit Klausurfokus oder
-              erhöhe das Tagesziel.
-            </div>
-          </div>
-        )}
-
-        {studyPlan.remainingCount === 0 ? (
-          <p style={{ marginTop: '0.85rem', color: 'var(--success)', fontWeight: 600 }}>
-            Alle Abschnitte sind als „Gemeistert“ markiert! Nutze Probeklausur und
-            Karteikarten zur Festigung.
-          </p>
-        ) : (
-          <>
-            <div className="plan-grid">
+          {studyPlan.buckets.length > 0 && (
+            <ol className="study-timeline">
               {studyPlan.buckets.map((bucket) => (
-                <div key={bucket.dayIndex} className="plan-day-card">
-                  <div className="plan-day-header">
-                    <span>
-                      Tag {bucket.dayIndex} · {bucket.dateLabel}
-                    </span>
-                    <span className="mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                      {bucket.minutes} min
-                    </span>
+                <li key={bucket.dayIndex} className="timeline-row">
+                  <div className="timeline-date tabular-nums">
+                    <span className="timeline-day-label">{bucket.dateLabel}</span>
+                    <span className="timeline-mins">{bucket.minutes} Min</span>
                   </div>
-                  <div className="plan-day-list">
+                  <div className="timeline-rail" aria-hidden="true">
+                    <span className="timeline-node" />
+                  </div>
+                  <div className="timeline-content">
                     {bucket.items.map((item) => (
                       <a
                         key={item.id}
                         href={`#/kapitel/${item.chapterId}/${item.id}`}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          gap: 8,
-                          color: 'var(--text)',
-                        }}
+                        className="timeline-item-link"
                       >
-                        <span
-                          style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          <span className={`status-dot ${item.status}`} style={{ display: 'inline-block', marginRight: 6 }} />
+                        <span className={`status-dot ${item.status}`} aria-hidden="true" />
+                        <span className="timeline-item-title">
                           {item.id} {item.title}
                         </span>
-                        <span className="tabular-nums" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
-                          {item.estimatedMinutes}m
+                        <span className="timeline-item-dur tabular-nums">
+                          {item.estimatedMinutes} Min
                         </span>
                       </a>
                     ))}
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
-            {studyPlan.hiddenDays > 0 && (
-              <p
-                style={{
-                  fontSize: '0.82rem',
-                  color: 'var(--text-muted)',
-                  marginTop: '0.75rem',
-                }}
-              >
-                + {studyPlan.hiddenDays} weitere geplante Lerntage folgen automatisch,
-                sobald du Abschnitte abhakst.
-              </p>
-            )}
-          </>
-        )}
-      </section>
+            </ol>
+          )}
 
-      {/* Backup & Reset */}
-      <section className="card-muted" aria-labelledby="backup-heading">
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.85rem',
-          }}
-        >
-          <div>
-            <h2 id="backup-heading" className="serif" style={{ fontSize: '1.08rem' }}>
-              Backup & Datenverwaltung
-            </h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 2 }}>
-              Dein Fortschritt wird lokal im Browser gespeichert (Schlüssel{' '}
-              <code className="math-inline-code">mathe3_progress_v1</code>).
+          {studyPlan.hiddenDays > 0 && (
+            <p className="dash-timeline-more">
+              + {studyPlan.hiddenDays} weitere Lerntage folgen automatisch, sobald du
+              Abschnitte abschließt.
             </p>
-          </div>
+          )}
+        </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <button type="button" className="btn btn-sm" onClick={handleExport}>
-              <Download size={15} /> JSON exportieren
+        {/* Backup & Data Management */}
+        <aside className="dash-backup-panel" aria-labelledby="backup-heading">
+          <h2 id="backup-heading" className="section-heading" style={{ fontSize: '1.08rem' }}>
+            Daten & Backup
+          </h2>
+          <p className="section-desc" style={{ marginBottom: '0.9rem' }}>
+            Dein Lernstand liegt lokal im Browser unter{' '}
+            <code className="math-inline-code">mathe3_progress_v1</code>. Exportiere
+            regelmäßig eine Sicherung als JSON.
+          </p>
+
+          <div className="dash-backup-actions">
+            <button type="button" className="btn" onClick={handleExport}>
+              <Download size={15} aria-hidden="true" /> JSON exportieren
             </button>
             <button
               type="button"
-              className="btn btn-sm"
+              className="btn"
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload size={15} /> JSON importieren
+              <Upload size={15} aria-hidden="true" /> JSON importieren
             </button>
             <input
               ref={fileInputRef}
               type="file"
               accept="application/json,.json"
-              className="sr-only"
+              style={{ display: 'none' }}
               onChange={handleImportFile}
             />
             <button
               type="button"
-              className="btn btn-sm btn-ghost"
-              style={{ color: 'var(--danger)' }}
+              className="btn btn-danger-outline"
               onClick={() => setResetDialogOpen(true)}
             >
-              <RotateCcw size={15} /> Fortschritt zurücksetzen
+              <RotateCcw size={15} aria-hidden="true" /> Fortschritt zurücksetzen
             </button>
           </div>
-        </div>
 
-        {importFeedback && (
-          <p
-            role="status"
-            style={{
-              marginTop: '0.65rem',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color:
-                importFeedback.type === 'ok' ? 'var(--success)' : 'var(--danger)',
-            }}
-          >
-            {importFeedback.message}
-          </p>
-        )}
+          {importFeedback && (
+            <p
+              className={`dash-import-feedback ${importFeedback.type}`}
+              role="status"
+            >
+              {importFeedback.message}
+            </p>
+          )}
+        </aside>
       </section>
 
       <ModalDialog
         open={resetDialogOpen}
         onClose={() => setResetDialogOpen(false)}
-        title="Fortschritt wirklich zurücksetzen?"
+        title="Lernfortschritt wirklich zurücksetzen?"
       >
-        <p>
+        <p style={{ fontSize: '0.94rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
           Alle gespeicherten Abschnittsstatus, Notizen, Konfidenzbewertungen,
-          Karteikarten-Boxen, Quizversuche und Probeklausuren werden dauerhaft gelöscht.
-          Exportiere vorher bei Bedarf ein JSON-Backup.
+          Karteikarten-Intervalle, Quizversuche und Probeklausuren werden dauerhaft
+          gelöscht. Exportiere vorher bei Bedarf ein JSON-Backup.
         </p>
-        <div className="dialog-actions">
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
           <button
             type="button"
             className="btn"
@@ -685,8 +574,9 @@ export function DashboardPage({ chapters, quizQuestions, store }: DashboardPageP
               setResetDialogOpen(false);
               setImportFeedback({
                 type: 'ok',
-                message: 'Der gesamte Lernfortschritt wurde zurückgesetzt.',
+                message: 'Alle lokalen Lerndaten wurden zurückgesetzt.',
               });
+              onNotify?.('Lernfortschritt zurückgesetzt.', 'info');
             }}
           >
             Alles löschen

@@ -146,7 +146,6 @@ export function QuizPage({
   return (
     <div>
       <header className="page-header">
-        <div className="page-eyebrow">Lernkontrolle & Klausurvorbereitung</div>
         <h1 className="page-title">Quiz-Trainer</h1>
         <p className="page-subtitle">
           Trainiere Single-Choice-, Wahr/Falsch- und Rechenaufgaben (Komma oder Punkt
@@ -237,7 +236,7 @@ export function QuizPage({
           <h3>Keine Aufgaben in diesem Filter</h3>
           <p>
             {mode === 'wrong'
-              ? 'Super — aktuell sind keine falsch beantworteten Fragen offen!'
+              ? 'Super, aktuell sind keine falsch beantworteten Fragen offen!'
               : mode === 'unanswered'
                 ? 'Alle Fragen dieses Filters wurden bereits bearbeitet.'
                 : 'Wähle ein anderes Kapitel oder eine andere Schwierigkeit.'}

@@ -269,7 +269,6 @@ export function ContinuityUniformLab() {
 
   return (
     <LabContainer
-      eyebrow="Kapitel 4 & 5 · Stetigkeit & Funktionenfolgen"
       title="ε-δ-Stetigkeitslabor"
       subtitle="Teste die ε-δ-Definition lokal an stetigen und unstetigen Stellen oder vergleiche punktweise und gleichmäßige Konvergenz."
       tabs={[

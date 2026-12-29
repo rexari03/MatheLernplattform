@@ -1,5 +1,6 @@
-import { ArrowLeft, FlaskConical } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react';
 import { labList, labRegistry } from '../components/labs';
+import { LabPreviewThumb } from '../components/labs/LabPreviewThumb';
 import type { LabId } from '../types';
 
 interface LabsPageProps {
@@ -23,11 +24,10 @@ export function LabsPage({ selectedLabId }: LabsPageProps) {
         </div>
 
         <header className="page-header" style={{ marginBottom: '1.15rem' }}>
-          <div className="page-eyebrow">
-            Interaktives Analysis-Labor · Kapitel {activeMeta.chapterIds.join(' & ')}
-          </div>
           <h1 className="page-title">{activeMeta.title}</h1>
-          <p className="page-subtitle">{activeMeta.description}</p>
+          <p className="page-subtitle">
+            Kapitel {activeMeta.chapterIds.join(' und ')}: {activeMeta.description}
+          </p>
         </header>
 
         {LabComponent ? (
@@ -43,41 +43,58 @@ export function LabsPage({ selectedLabId }: LabsPageProps) {
     );
   }
 
+  const featured = labList[0];
+  const restLabs = labList.slice(1);
+
   return (
     <div>
       <header className="page-header">
-        <div className="page-eyebrow">Visualisierung & Experimentieren</div>
         <h1 className="page-title">Interaktive Analysis-Labore</h1>
         <p className="page-subtitle">
-          Erkunde zentrale Sätze und Verfahren der Vorlesung direkt im Diagramm — von
+          Erkunde zentrale Sätze und Verfahren der Vorlesung direkt im Diagramm: von
           ε-N-Folgenkonvergenz bis zum mehrdimensionalen Gradientenabstieg.
         </p>
       </header>
 
-      <div className="labs-grid">
-        {labList.map((lab) => (
-          <article key={lab.id} className="lab-tile">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="badge badge-def">
-                Kapitel {lab.chapterIds.join(', ')}
-              </span>
-              <FlaskConical size={18} color="var(--accent)" aria-hidden="true" />
+      {featured && (
+        <article className="lab-featured">
+          <a href={`#/labs/${featured.id}`} className="lab-featured-media" tabIndex={-1}>
+            <LabPreviewThumb labId={featured.id} large />
+          </a>
+          <div className="lab-featured-body">
+            <div className="lab-meta-line">
+              <span>Kapitel {featured.chapterIds.join(', ')}</span>
+              <span>·</span>
+              <span>{featured.subtitle}</span>
             </div>
-            <h2 className="serif" style={{ fontSize: '1.16rem', marginTop: 4 }}>
-              {lab.title}
-            </h2>
-            <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent)' }}>
-              {lab.subtitle}
-            </div>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', flex: 1 }}>
-              {lab.description}
-            </p>
-            <div style={{ marginTop: 4 }}>
-              <a href={`#/labs/${lab.id}`} className="btn btn-primary btn-sm">
-                Labor öffnen →
+            <h2 className="lab-featured-title">{featured.title}</h2>
+            <p className="lab-featured-desc">{featured.description}</p>
+            <div>
+              <a href={`#/labs/${featured.id}`} className="btn btn-primary">
+                Labor öffnen <ArrowRight size={15} aria-hidden="true" />
               </a>
             </div>
-          </article>
+          </div>
+        </article>
+      )}
+
+      <div className="labs-catalog">
+        {restLabs.map((lab) => (
+          <a key={lab.id} href={`#/labs/${lab.id}`} className="lab-row-card">
+            <LabPreviewThumb labId={lab.id} />
+            <div className="lab-row-body">
+              <div className="lab-meta-line">
+                <span>Kapitel {lab.chapterIds.join(', ')}</span>
+                <span>·</span>
+                <span>{lab.subtitle}</span>
+              </div>
+              <h2 className="lab-row-title">{lab.title}</h2>
+              <p className="lab-row-desc">{lab.description}</p>
+              <span className="lab-row-cta">
+                Öffnen <ArrowRight size={14} aria-hidden="true" />
+              </span>
+            </div>
+          </a>
         ))}
       </div>
     </div>
