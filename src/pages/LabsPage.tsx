@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react';
 import { labList, labRegistry } from '../components/labs';
+import { LabHeadingContext } from '../components/labs/LabContainer';
 import { LabPreviewThumb } from '../components/labs/LabPreviewThumb';
 import type { LabId } from '../types';
 
@@ -31,7 +32,9 @@ export function LabsPage({ selectedLabId }: LabsPageProps) {
         </header>
 
         {LabComponent ? (
-          <LabComponent />
+          <LabHeadingContext.Provider value="h2">
+            <LabComponent />
+          </LabHeadingContext.Provider>
         ) : (
           <div className="empty-state">
             <FlaskConical size={28} />

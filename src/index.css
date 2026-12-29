@@ -1,34 +1,35 @@
 /* ==========================================================================
-   Mathematik 3: Analysis | Editorial Design System
-   Light: warm paper offwhite (#faf9f5), crisp white cards, HsH terracotta
-   Dark:  rich charcoal (#141413), warm elevated surfaces, WCAG AA contrast
+   Mathematik 3: Analysis | Design System
+   Light: cool neutral slate-white (#f6f7f9), crisp cards, HsH terracotta
+   Dark:  neutral slate-charcoal (#111317), elevated surfaces, WCAG AA contrast
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  --font-display: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Georgia', 'Cambria', 'Times New Roman', Times, serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas,
     'Liberation Mono', monospace;
 
-  /* Raw light & dark palettes */
-  --bg-light: #faf9f5;
-  --bg-dark: #141413;
+  /* Raw light & dark palettes (neutral academic slate, no reflex beige) */
+  --bg-light: #f6f7f9;
+  --bg-dark: #111317;
   --surface-light: #ffffff;
-  --surface-dark: #1d1c1a;
-  --surface-muted-light: #f2efe9;
-  --surface-muted-dark: #262421;
-  --border-light: #dedad0;
-  --border-dark: #3a3632;
-  --border-strong-light: #c8c2b4;
-  --border-strong-dark: #4f4a44;
+  --surface-dark: #191c22;
+  --surface-muted-light: #eef0f5;
+  --surface-muted-dark: #22262f;
+  --border-light: #dce1ea;
+  --border-dark: #303643;
+  --border-strong-light: #c2cad6;
+  --border-strong-dark: #434b5c;
 
-  --text-light: #1c1917;
-  --text-dark: #f3f1eb;
-  --text-muted-light: #57534e;
-  --text-muted-dark: #b6b0a6;
+  --text-light: #111827;
+  --text-dark: #f1f5f9;
+  --text-muted-light: #4b5563;
+  --text-muted-dark: #a6b0c0;
 
   /* Semantic academic accents (HsH terracotta, slate blue, sage green, amber, crimson) */
   --accent-light: #c83200;
@@ -36,43 +37,43 @@
   --accent-hover-light: #a52900;
   --accent-hover-dark: #ff9470;
   --accent-soft-light: #fdf1ec;
-  --accent-soft-dark: #361d14;
+  --accent-soft-dark: #331c15;
   --accent-ink-light: #ffffff;
   --accent-ink-dark: #1c120e;
 
   --def-light: #2b4c7e;
   --def-dark: #7da6e8;
-  --def-soft-light: #eff4fb;
-  --def-soft-dark: #182334;
+  --def-soft-light: #eef3fa;
+  --def-soft-dark: #172336;
   --def-ink-light: #ffffff;
-  --def-ink-dark: #141413;
+  --def-ink-dark: #111317;
 
   --prop-light: #9e472a;
   --prop-dark: #f09f7f;
-  --prop-soft-light: #fbf3ee;
-  --prop-soft-dark: #2c1e18;
+  --prop-soft-light: #faf1ec;
+  --prop-soft-dark: #2b1d18;
 
   --success-light: #2a7b5f;
   --success-dark: #5bc29a;
-  --success-soft-light: #edf7f2;
-  --success-soft-dark: #152b23;
+  --success-soft-light: #ebf6f1;
+  --success-soft-dark: #142a22;
 
   --warn-light: #b45309;
   --warn-dark: #f6b355;
-  --warn-soft-light: #fef6ea;
-  --warn-soft-dark: #2e2314;
+  --warn-soft-light: #fef5e7;
+  --warn-soft-dark: #2c2214;
 
   --danger-light: #b91c1c;
   --danger-dark: #f87171;
-  --danger-soft-light: #fef2f2;
-  --danger-soft-dark: #321818;
+  --danger-soft-light: #fef1f1;
+  --danger-soft-dark: #311719;
   --danger-ink-light: #ffffff;
-  --danger-ink-dark: #141413;
+  --danger-ink-dark: #111317;
 
-  --scrollbar-track-light: #f2efe9;
-  --scrollbar-track-dark: #1d1c1a;
-  --scrollbar-thumb-light: #8d867a;
-  --scrollbar-thumb-dark: #6f6960;
+  --scrollbar-track-light: #eef0f5;
+  --scrollbar-track-dark: #191c22;
+  --scrollbar-thumb-light: #8d96a5;
+  --scrollbar-thumb-dark: #636e82;
 
   /* Active tokens: light defaults (fallback for browsers without light-dark) */
   --bg: var(--bg-light);
@@ -547,7 +548,7 @@ textarea {
 }
 
 .brand-title {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.96rem;
   letter-spacing: -0.02em;
@@ -556,7 +557,7 @@ textarea {
 }
 
 .brand-subtitle {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 0.1rem;
 }
@@ -631,7 +632,7 @@ textarea {
 
 .nav-item .nav-badge {
   margin-left: auto;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   padding: 0.1rem 0.45rem;
@@ -702,7 +703,7 @@ textarea {
 
 .chapter-num {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-muted);
   width: 1.2rem;
@@ -721,7 +722,7 @@ textarea {
 
 .chapter-nav-pct {
   margin-left: auto;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -808,7 +809,7 @@ textarea {
 }
 
 .theme-toggle-label {
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 0.35rem;
@@ -999,7 +1000,7 @@ textarea {
   gap: 0.32rem;
   padding: 0.18rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   border: 1px solid var(--border);
   background: var(--surface-muted);
@@ -1111,14 +1112,13 @@ textarea {
 }
 
 /* ==========================================================================
-   ScriptBlockCard: left-accented script cards
+   ScriptBlockCard: clean full-border semantic script cards (no side-tab)
    ========================================================================== */
 
 .script-block {
   position: relative;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  border-left-width: 4px;
   background: var(--surface);
   padding: 1rem 1.18rem;
   margin-bottom: 1rem;
@@ -1126,35 +1126,35 @@ textarea {
 }
 
 .script-block--definition {
-  border-left-color: var(--def);
+  border-color: color-mix(in srgb, var(--def) 32%, var(--border));
   background: color-mix(in srgb, var(--def-soft) 68%, var(--surface));
 }
 
 .script-block--theorem {
-  border-left-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
   background: color-mix(in srgb, var(--accent-soft) 68%, var(--surface));
 }
 
 .script-block--proposition,
 .script-block--lemma,
 .script-block--corollary {
-  border-left-color: var(--prop);
+  border-color: color-mix(in srgb, var(--prop) 32%, var(--border));
   background: color-mix(in srgb, var(--prop-soft) 64%, var(--surface));
 }
 
 .script-block--example {
-  border-left-color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border));
   background: color-mix(in srgb, var(--success-soft) 45%, var(--surface));
 }
 
 .script-block--remark,
 .script-block--notation {
-  border-left-color: var(--border-strong);
+  border-color: var(--border-strong);
   background: color-mix(in srgb, var(--surface-muted) 65%, var(--surface));
 }
 
 .script-block--pitfall {
-  border-left-color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 38%, var(--border));
   background: color-mix(in srgb, var(--warn-soft) 80%, var(--surface));
 }
 
@@ -1167,7 +1167,7 @@ textarea {
 }
 
 .script-block-kind {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 0.14rem 0.5rem;
   border-radius: 4px;
@@ -1219,7 +1219,7 @@ textarea {
 
 .script-page-pill {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1351,7 +1351,8 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-left: 4px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
   margin-bottom: 1.5rem;
 }
 
@@ -1391,7 +1392,7 @@ textarea {
 
 .chapter-tile-num {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--accent);
   background: var(--accent-soft);
@@ -1675,16 +1676,15 @@ textarea {
   padding: 0.95rem 1.05rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  border-left-width: 4px;
 }
 
 .feedback-box.correct {
-  border-left-color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 42%, var(--border));
   background: var(--success-soft);
 }
 
 .feedback-box.incorrect {
-  border-left-color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
   background: var(--danger-soft);
 }
 
@@ -1807,7 +1807,7 @@ textarea {
 }
 
 .srs-btn span {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -2212,7 +2212,7 @@ dialog.app-dialog p {
 
 .sidebar-kbd {
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   padding: 0.1rem 0.36rem;
   border-radius: 5px;
   border: 1px solid var(--border);
@@ -2228,7 +2228,7 @@ dialog.command-dialog {
   border-radius: 14px;
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.22);
   margin: 10vh auto auto;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -2300,7 +2300,8 @@ dialog.command-dialog::backdrop {
 }
 
 .command-item.active {
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .command-item-icon {
@@ -2337,7 +2338,7 @@ dialog.command-dialog::backdrop {
 }
 
 .command-item-group {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   padding: 0.14rem 0.45rem;
   border-radius: 999px;
@@ -2352,13 +2353,13 @@ dialog.command-dialog::backdrop {
   padding: 0.52rem 0.9rem;
   border-top: 1px solid var(--border);
   background: var(--surface-muted);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .command-footer kbd {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   padding: 0.08rem 0.32rem;
   border-radius: 4px;
   border: 1px solid var(--border-strong);
@@ -2389,7 +2390,7 @@ dialog.command-dialog::backdrop {
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.14);
   font-size: 0.86rem;
   font-weight: 500;
   animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2816,7 +2817,7 @@ dialog.command-dialog::backdrop {
 }
 
 .timeline-mins {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -2899,8 +2900,10 @@ dialog.command-dialog::backdrop {
 }
 
 .dash-backup-panel {
-  border-left: 3px solid var(--border-strong);
-  padding: 0.15rem 0 0.15rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  padding: 1.15rem 1.25rem;
 }
 
 .dash-backup-actions {
@@ -3100,4 +3103,32 @@ dialog.command-dialog::backdrop {
   .reading-progress-bar > span {
     transition: none !important;
   }
+}
+
+/* ==========================================================================
+   Impeccable Typography Polish (balance/pretty, display pairing, measure)
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+.page-title,
+.section-heading,
+.lab-featured-title,
+.lab-row-title,
+.script-block-title {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.page-subtitle,
+.section-desc,
+.lab-featured-desc,
+.lab-row-desc {
+  text-wrap: pretty;
+  max-width: 70ch;
+}
+
+.script-block-content p {
+  text-wrap: pretty;
 }
